@@ -1,0 +1,170 @@
+{
+ "source": "World Bank Open Data",
+ "license": "CC BY 4.0",
+ "url_tpl": "https://api.worldbank.org/v2/country/BLR/indicator/{code}?format=json&per_page=100&date=2005:2025",
+ "retrieved": "2026-12-30",
+ "series": {
+  "real_gdp_const2015usd": {
+   "code": "NY.GDP.MKTP.KD",
+   "indicator": "NY.GDP.MKTP.KD",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "nominal_gdp_usd": {
+   "code": "NY.GDP.MKTP.CD",
+   "indicator": "NY.GDP.MKTP.CD",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "gfcf_total_pct_gdp": {
+   "code": "NE.GDI.TOTL.ZS",
+   "indicator": "NE.GDI.TOTL.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "gfcf_fixed_pct_gdp": {
+   "code": "NE.GDI.FTOT.ZS",
+   "indicator": "NE.GDI.FTOT.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "labor_force": {
+   "code": "SL.TLF.TOTL.IN",
+   "indicator": "SL.TLF.TOTL.IN",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "population": {
+   "code": "SP.POP.TOTL",
+   "indicator": "SP.POP.TOTL",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "va_agri_pct": {
+   "code": "NV.AGR.TOTL.ZS",
+   "indicator": "NV.AGR.TOTL.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "va_ind_pct": {
+   "code": "NV.IND.TOTL.ZS",
+   "indicator": "NV.IND.TOTL.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "va_srv_pct": {
+   "code": "NV.SRV.TOTL.ZS",
+   "indicator": "NV.SRV.TOTL.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "unemployment": {
+   "code": "SL.UEM.TOTL.ZS",
+   "indicator": "SL.UEM.TOTL.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "inflation_cpi": {
+   "code": "FP.CPI.TOTL.ZG",
+   "indicator": "FP.CPI.TOTL.ZG",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "gov_debt_pct_gdp": {
+   "code": "GC.DOD.TOTL.GD.ZS",
+   "indicator": "GC.DOD.TOTL.GD.ZS",
+   "n": 15,
+   "years": [
+    2005,
+    2019
+   ]
+  },
+  "life_expectancy": {
+   "code": "SP.DYN.LE00.IN",
+   "indicator": "SP.DYN.LE00.IN",
+   "n": 20,
+   "years": [
+    2005,
+    2024
+   ]
+  },
+  "lfp_rate": {
+   "code": "SL.TLF.CACT.ZS",
+   "indicator": "SL.TLF.CACT.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "fdi_inflow_usd": {
+   "code": "BX.KLT.DINV.CD.WD",
+   "indicator": "BX.KLT.DINV.CD.WD",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "exports_pct_gdp": {
+   "code": "NE.EXP.GNFS.ZS",
+   "indicator": "NE.EXP.GNFS.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "imports_pct_gdp": {
+   "code": "NE.IMP.GNFS.ZS",
+   "indicator": "NE.IMP.GNFS.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  },
+  "va_manuf_pct": {
+   "code": "NV.IND.MANF.ZS",
+   "indicator": "NV.IND.MANF.ZS",
+   "n": 21,
+   "years": [
+    2005,
+    2025
+   ]
+  }
+ }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Динамическая модель воспроизводства Беларуси — ThinkRed</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#16181d;--mut:#5c6470;--line:#e4e4e0;--acc:#b91c1c;--ok:#059669}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+header h1{font-size:26px;line-height:1.25;margin:0 0 6px}
+header .sub{color:var(--mut);font-size:14px;max-width:900px}
+.badge{display:inline-block;background:#fde8e8;color:var(--acc);font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px}
+button.sc{display:flex;align-items:center;gap:7px;font-size:14px}
+button.sc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+label.sl{display:block;font-size:13px;margin:10px 0 2px;color:var(--mut)}
+label.sl b{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi .v{font-size:20px;font-weight:700}
+.kpi .k{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-bottom:4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px}
+footer{margin-top:26px;font-size:12px;color:var(--mut)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge">прототип 0.1 · этап 2 концепции</div>
+  <h1>Динамическая модель общественного воспроизводства Республики Беларусь</h1>
+  <div class="sub">Национальная модель: производство и TFP, накопление капитала, труд, распределение, бюджет, внешний канал.
+  История 2005–2024 — данные Мирового банка; прогноз 2025–2050 — сценарные траектории. Регионы, 25–35 отраслей, демографические когорты и агентный блок — следующие этапы.</div>
+</header>
+
+<div class="card" id="ctrl">
+  <h2>Сценарии и параметры</h2>
+  <div class="btns" id="scenBtns"></div>
+  <div class="small" id="scenDesc" style="margin-top:8px"></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:6px">
+    <div>
+      <label class="sl">Рост TFP, п.п. в год: <b id="v_gA"></b></label>
+      <input type="range" id="p_gA" min="-3" max="5" step="0.1">
+      <label class="sl">Инвестиции, % ВВП: <b id="v_inv"></b></label>
+      <input type="range" id="p_inv" min="10" max="45" step="0.5">
+      <label class="sl">Участие в рабочей силе, %: <b id="v_part"></b></label>
+      <input type="range" id="p_part" min="40" max="75" step="0.5">
+    </div>
+    <div>
+      <label class="sl">Рост населения, % в год: <b id="v_pop"></b></label>
+      <input type="range" id="p_pop" min="-2" max="1" step="0.05">
+      <label class="sl">Выбытие капитала (δ), % в год: <b id="v_delta"></b></label>
+      <input type="range" id="p_delta" min="1" max="12" step="0.5">
+      <label class="sl">Импортозависимость (доля), %: <b id="v_imp"></b></label>
+      <input type="range" id="p_imp" min="0" max="50" step="1">
+      <div class="btns" style="margin-top:10px">
+        <button id="apply">Пересчитать</button>
+        <button id="reset">Сбросить к сценарию</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="small" style="margin-bottom:8px">Год среза: <b id="yearLbl"></b></div>
+  <input type="range" id="year" min="2025" max="2050" step="1" value="2050">
+  <div class="kpis" id="kpis" style="margin-top:12px"></div>
+</div>
+
+<div class="card">
+  <h2>Траектории</h2>
+  <div class="legend" id="legend"></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr))">
+    <div><h3>Реальный ВВП, млрд долл. (2015)</h3><div id="c_gdp"></div></div>
+    <div><h3>ВВП на душу населения, тыс. долл.</h3><div id="c_pc"></div></div>
+    <div><h3>Производительность труда, тыс. долл./занятого</h3><div id="c_prod"></div></div>
+    <div><h3>Инвестиции, млрд долл.</h3><div id="c_inv"></div></div>
+    <div><h3>Население и рабочая сила, млн</h3><div id="c_pop"></div></div>
+    <div><h3>Оплата труда и прибыль, млрд долл.</h3><div id="c_dist"></div></div>
+    <div><h3>Долг, % ВВП</h3><div id="c_debt"></div></div>
+    <div><h3>Структура ВДС по секторам</h3><div id="c_va"></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Сравнение сценариев</h2>
+  <div class="small" style="margin-bottom:8px">Отметьте до 4 сценариев; базовый — выбранный сейчас с ручными параметрами.</div>
+  <div class="btns" id="cmpBtns"></div>
+  <div style="overflow-x:auto;margin-top:10px"><table id="cmpTable"></table></div>
+</div>
+
+<div class="card">
+  <h2>Проверка модели</h2>
+  <p class="small" id="btInfo"></p>
+  <div id="c_bt"></div>
+  <p class="small">Ретроспективный тест: TFP и параметры оценены по 2005–2015, прогноз 2016–2024 при фактических
+  инвестициях и рабочей силе. MAPE — средняя абсолютная ошибка по годам.</p>
+</div>
+
+<div class="card">
+  <h2>Допущения и данные</h2>
+  <div class="note" id="disclaimer"></div>
+  <div class="grid" style="margin-top:12px">
+    <div>
+      <h3>Допущения</h3>
+      <table id="assumTable"></table>
+    </div>
+    <div>
+      <h3>Источники (Мировой банк, CC BY 4.0)</h3>
+      <table id="srcTable"></table>
+    </div>
+  </div>
+</div>
+
+<footer>ThinkRed · прототип исследовательской системы. Уравнения и допущения — в docs/MODEL_SPECIFICATION.md.
+Значения прототипа не являются официальным прогнозом и не заменяют статистику Белстата.</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
