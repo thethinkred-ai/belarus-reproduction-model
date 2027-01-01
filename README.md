@@ -44,7 +44,9 @@ src/api.py      HTTP API (stdlib) + статика дашборда
 web/            дашборд: index.html, app.js, SVG-графики без CDN
 data/raw/       неизменённое сырьё Мирового банка + SOURCES.json
 data/processed/series.csv
-docs/           CONCEPT-1.1 (концепция v1.1), CONCEPT, METHODOLOGY, MODEL_SPECIFICATION, DATA_SPECIFICATION, VALIDATION,
+docs/           CONCEPT-1.1 (концепция v1.1) + AUDIT-CONCEPT-1.1, ANALOGS-REVIEW-1.1, ANALOGUES-RESEARCH, BELSTAT-INVENTORY,
+                SOURCE-GOVERNANCE, MODEL-GAPS-1.1,
+                ROADMAP-1.1, CONCEPT-1.1-CHANGELOG; archive/CONCEPT-1.0.txt (полный текст v1.0); CONCEPT, METHODOLOGY, MODEL_SPECIFICATION, DATA_SPECIFICATION, VALIDATION,
                 SCENARIOS, ROADMAP, GLOSSARY, TECHNICAL_ARCHITECTURE
 tests/          test_model.py — 40 проверок
 ```
