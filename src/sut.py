@@ -138,6 +138,17 @@ def parse_sut(path: str) -> dict:
         "va": [num(use[va].get(c)) for c in ind_cols],
         "output_ind": [num(use[out].get(c)) for c in ind_cols],
     }
+    # Матрица промежуточного потребления (продукты × отрасли) и конечный спрос.
+    data["ic_matrix"] = [
+        [num(use[rn].get(c)) or 0.0 for c in ind_cols] for rn in prod_rows
+    ]
+    # конечный спрос = всего использовано (CQ) − промежуточный спрос (CI)
+    fd = []
+    for i, rn in enumerate(prod_rows):
+        tot_use = num(use[rn].get("CQ")) or 0.0
+        ic_row = num(use[rn].get("CI")) or 0.0
+        fd.append(tot_use - ic_row)
+    data["final_demand"] = fd
     return data
 
 
