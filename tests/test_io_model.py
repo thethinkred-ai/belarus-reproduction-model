@@ -73,6 +73,17 @@ def main():
         check("%d: коэффициенты = Цены_осн/выпуск×1000 (совпадает ≥95 %% ячеек)" % year, share >= 0.95,
               round(share, 3))
         check("%d: максимальное расхождение коэффициентов < 0.1" % year, max(dif) < 0.1, round(max(dif), 3))
+        # маржинальный блок: наценки закрывают G, у H остаётся небольшой остаток
+        mm = io_model.build_domestic_model(f, with_margins=True)
+        rm = io_model.check_model(mm)
+        res27 = rm["residual_27"]
+        bad27 = [(mm["codes"][i], round(v / 1e6, 2)) for i, v in enumerate(res27) if abs(v) > 1e6]
+        print("  %d: с наценками невязка max %.2f млрд, группы: %s" % (year, rm["max_abs_residual_27"] / 1e6, bad27))
+        check("%d: с наценками невязка ≤ 2.5 млрд" % year, rm["max_abs_residual_27"] <= 2.5e9,
+              rm["max_abs_residual_27"])
+        check("%d: с наценками невязка только в H" % year, all(g == "H" for g, _ in bad27), bad27)
+        check("%d: наценки сокращают невязку не менее чем в 5 раз" % year,
+              rm["max_abs_residual_27"] < r["max_abs_dev_27"] / 5, (rm["max_abs_residual_27"], r["max_abs_dev_27"]))
 
     print("\n==== RESULT: PASS=%d FAIL=%d ====" % (len(ok), len(bad)))
     return 0 if not bad else 1

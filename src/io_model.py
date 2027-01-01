@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 """Агрегированная матрица прямых затрат 27×27 и обратная матрица Леонтьева.
 
-Только стандартная библиотека. Основа — libs SUT Белстата (см. src/sut.py).
+Только стандартная библиотека. Основа — SUT Белстата (см. src/sut.py).
+with_margins=True добавляет маржинальный блок: выпуск торговли и транспорта
+реализуется через наценки (листы «Торг_наценки», «Трансп_наценки»).
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ def matvec(M, v):
 
 
 def spectral_radius(M, iters: int = 200) -> float:
-    """Оценка спектрального радиуса степенным методом (для A с положительными элементами)."""
+    """Оценка спектрального радиуса степенным методом."""
     n = len(M)
     v = [1.0] * n
     lam = 0.0
@@ -45,18 +47,16 @@ def spectral_radius(M, iters: int = 200) -> float:
     return lam
 
 
-def build_domestic_model(path: str) -> dict:
-    """Построить агрегированную модель «выпуск = A·выпуск + конечный спрос».
+def build_domestic_model(path: str, with_margins: bool = False) -> dict:
+    """Модель «выпуск = A·выпуск + конечный спрос» по отечественным товарам (основные цены).
 
-    A — прямые затраты, считается по листу «Отеч_товары» (основные цены) к выпуску.
-    Возвращает словарь с матрицей A (27×27), векторами output, y, а также невязки
-    замыкания по 83 продуктам (x = A x + y).
+    with_margins=True — добавляет наценки к строкам групп G (торговля) и H (транспорт)
+    и к их конечному спросу.
     """
     w = sut.read_xlsx(path)
     d = sut.parse_sut(path)
     n = len(agg_mod.GROUPS)
     idx = {g[0]: i for i, g in enumerate(agg_mod.GROUPS)}
-    # 83×83 промежуточное потребление отечественных товаров, 83×83 конечный спрос
     ic = [[sut.num(w["Отеч_товары"][rn].get(sut.colname(k))) or 0.0 for k in range(4, 87)]
           for rn in range(9, 92)]
     y_raw = [
@@ -65,13 +65,15 @@ def build_domestic_model(path: str) -> dict:
         for rn in range(9, 92)
     ]
     out = d["output_ind"]
-    # невязка по продуктам: x − A·x − y
+
+    # невязка по продуктам (базовый режим, 83 продукта): x − A·x − y
     res = []
     for i in range(83):
         ax = sum((ic[i][j] / out[j] if out[j] else 0.0) * out[j] for j in range(83))
         res.append(out[i] - ax - y_raw[i])
+
     # агрегирование
-    A = [[0.0] * n for _ in range(n)]
+    Amat = [[0.0] * n for _ in range(n)]
     y = [0.0] * n
     x = [0.0] * n
     for i, pc in enumerate(d["products"]):
@@ -79,18 +81,32 @@ def build_domestic_model(path: str) -> dict:
         y[gi] += y_raw[i]
         for j, cj in enumerate(d["industries"]):
             gj = idx[agg_mod.group_of(cj)[0]]
-            A[gi][gj] += ic[i][j]
+            Amat[gi][gj] += ic[i][j]
     for g, (gc, gname, codes) in enumerate(agg_mod.GROUPS):
-        x[g] = 0.0
-        for i, code in enumerate(d["industries"]):
-            if code in codes:
-                x[g] += out[i]
+        x[g] = sum(out[i] for i, code in enumerate(d["industries"]) if code in codes)
+
+    # маржинальный блок: наценки по столбцам-отраслям + конечный спрос
+    if with_margins:
+        for sheet, grp in (("Торг_наценки", "G"), ("Трансп_наценки", "H")):
+            s = w[sheet]
+            gi = idx[grp]
+            for j, cj in enumerate(d["industries"]):
+                gj = idx[agg_mod.group_of(cj)[0]]
+                m = sum(sut.num(s[rn].get(sut.colname(4 + j))) or 0.0 for rn in range(9, 92))
+                Amat[gi][gj] += m
+            y[gi] += sum(
+                (sut.num(s[rn].get("CQ")) or 0.0) - (sut.num(s[rn].get("CI")) or 0.0)
+                for rn in range(9, 92)
+            )
+
     for j in range(n):
         if x[j]:
             for i in range(n):
-                A[i][j] /= x[j]
-    return {"A": A, "output": x, "y": y, "residual_83": res, "codes": [g[0] for g in agg_mod.GROUPS],
-            "products": d["products"]}
+                Amat[i][j] /= x[j]
+
+    res27 = [x[i] - sum(Amat[i][j] * x[j] for j in range(n)) - y[i] for i in range(n)]
+    return {"A": Amat, "output": x, "y": y, "residual_83": res, "residual_27": res27,
+            "codes": [g[0] for g in agg_mod.GROUPS], "products": d["products"]}
 
 
 def check_model(m: dict) -> dict:
@@ -100,7 +116,6 @@ def check_model(m: dict) -> dict:
     inv = invert(I_minus_A)
     xs = matvec(inv, m["y"])
     dev = [xs[i] - m["output"][i] for i in range(n)]
-    big = [abs(r) > 1000 for r in m["residual_83"]]
     return {
         "n": n,
         "min_inverse": min(min(r) for r in inv),
@@ -108,6 +123,8 @@ def check_model(m: dict) -> dict:
         "spectral_radius": spectral_radius(m["A"]),
         "n_residual_exact_83": sum(1 for r in m["residual_83"] if abs(r) <= 1000),
         "max_abs_residual_83": max(abs(r) for r in m["residual_83"]),
+        "max_abs_residual_27": max(abs(r) for r in m["residual_27"]),
+        "residual_27": m["residual_27"],
         "max_abs_dev_27": max(abs(x) for x in dev),
         "dev_27": dev,
         "residual_83": m["residual_83"],
