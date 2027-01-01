@@ -23,7 +23,7 @@
 - когортно-компонентная демография, рынок труда с квалификациями;
 - социальная инфраструктура, агентный блок, винтажи статистики.
 
-План — `docs/ROADMAP.md`; прототип сознательно не выдаёт допущения за статистику: каждый параметр
+Полная концепция v1.1 — `docs/CONCEPT-1.1.md`. План — `docs/ROADMAP.md`; прототип сознательно не выдаёт допущения за статистику: каждый параметр
 перечислен в `docs/MODEL_SPECIFICATION.md`, источник данных — в `docs/DATA_SPECIFICATION.md`.
 
 ## Запуск
@@ -44,7 +44,7 @@ src/api.py      HTTP API (stdlib) + статика дашборда
 web/            дашборд: index.html, app.js, SVG-графики без CDN
 data/raw/       неизменённое сырьё Мирового банка + SOURCES.json
 data/processed/series.csv
-docs/           CONCEPT, METHODOLOGY, MODEL_SPECIFICATION, DATA_SPECIFICATION, VALIDATION,
+docs/           CONCEPT-1.1 (концепция v1.1), CONCEPT, METHODOLOGY, MODEL_SPECIFICATION, DATA_SPECIFICATION, VALIDATION,
                 SCENARIOS, ROADMAP, GLOSSARY, TECHNICAL_ARCHITECTURE
 tests/          test_model.py — 40 проверок
 ```
