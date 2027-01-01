@@ -13,6 +13,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import sut  # noqa: E402
+import sut_aggregate  # noqa: E402
 
 ok, bad = [], []
 
@@ -78,6 +79,16 @@ def main():
         check("%d: доля ВДС в выпуске в (0,1)" % year,
               all(0 < v / o < 1 for v, o in zip(d["va"], d["output_ind"]) if o),
               "")
+        agg = sut_aggregate.aggregate(d)
+        chk = sut_aggregate.check_aggregation(d, agg)
+        check("%d: агрегация 83 → 27 групп" % year, 25 <= chk["n_groups"] <= 35, chk["n_groups"])
+        check("%d: агрегация сохраняет итоги и тождества" % year,
+              chk["ok"] and chk["max_total_diff"] <= 1.0, chk)
+        co = sut.parse_coefficients(f)
+        check("%d: коэффициенты — квадратная матрица %d×%d" % (year, len(co["codes"]), len(co["direct"][0])),
+              len(co["codes"]) == len(co["direct"][0]), "")
+        flat = [v for row in co["direct"] + co["total"] for v in row]
+        check("%d: коэффициенты неотрицательны" % year, min(flat) >= -1e-9, min(flat))
 
     print("\n==== RESULT: PASS=%d FAIL=%d ====" % (len(ok), len(bad)))
     return 0 if not bad else 1

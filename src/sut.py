@@ -178,3 +178,48 @@ def find_files(directory: str | None = None) -> list[str]:
     return sorted(
         os.path.join(directory, f) for f in os.listdir(directory) if f.lower().endswith(".xlsx")
     )
+
+def parse_coefficients(path: str) -> dict:
+    """Разобрать лист «Коэффициенты» (прямые и полные затраты).
+
+    Возвращает {"codes": [...], "names": [...], "direct": [[...]], "total": [[...]]}.
+    Файл 2021 года: 69 видов деятельности (коды 01..69), столбцы парами
+    «прямые»/«полные»; файл 2019 года: 83 вида деятельности.
+    """
+    w = read_xlsx(path)
+    k = w["Коэффициенты"]
+    # колонка, где в строке 6 написано «прямые»
+    start = None
+    for c, v in k.get(6, {}).items():
+        if v and "прямые" in str(v).lower():
+            start = colnum(c)
+            break
+    if start is None:
+        raise ValueError("не найден столбец «прямые»")
+    maxcol = max(colnum(c) for d in k.values() for c, v in d.items() if v not in (None, ""))
+    n_pairs = (maxcol - start + 1) // 2
+    # колонка кода — из A, B, C та, где больше всего числовых кодов в строках 9+
+    code_col, best = None, -1
+    data_rows = [rn for rn in sorted(k) if rn >= 9]
+    for cc in ("A", "B", "C"):
+        n = sum(1 for rn in data_rows if str(k[rn].get(cc) or "").strip().isdigit()
+                and len(str(k[rn].get(cc)).strip()) <= 2)
+        if n > best:
+            code_col, best = cc, n
+    codes, names, direct, total = [], [], [], []
+    for rn in data_rows:
+        code = k[rn].get(code_col)
+        if code is None or not str(code).strip().isdigit():
+            continue
+        nm = str(k[rn].get("A") or k[rn].get("B") or "")
+        if "Суммарн" in nm:
+            continue
+        codes.append(str(code).strip())
+        names.append(nm)
+        drow, trow = [], []
+        for j in range(n_pairs):
+            drow.append(num(k[rn].get(colname(start + 2 * j))) or 0.0)
+            trow.append(num(k[rn].get(colname(start + 2 * j + 1))) or 0.0)
+        direct.append(drow)
+        total.append(trow)
+    return {"codes": codes, "names": names, "direct": direct, "total": total}
