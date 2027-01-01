@@ -41,6 +41,7 @@ python3 src/api.py              # API + дашборд на 127.0.0.1:8795
 ```
 src/model.py    вычислительное ядро: калибровка, сценарии, симуляция, backtest
 src/api.py      HTTP API (stdlib) + статика дашборда
+src/sut.py      чтение таблиц «затраты — выпуск» Белстата (xlsx, stdlib) и тождества SUT
 web/            дашборд: index.html, app.js, SVG-графики без CDN
 data/raw/       неизменённое сырьё Мирового банка + SOURCES.json
 data/processed/series.csv
