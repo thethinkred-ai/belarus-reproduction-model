@@ -19,3 +19,4 @@ jobs:
           python3 tests/test_model.py
           python3 tests/test_sut_balances.py
           python3 tests/test_io_model.py
+          python3 tests/test_sut_symmetric.py

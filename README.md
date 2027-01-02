@@ -44,6 +44,7 @@ src/api.py      HTTP API (stdlib) + статика дашборда
 src/sut.py      чтение таблиц «затраты — выпуск» Белстата (xlsx, stdlib) и тождества SUT
 src/sut_aggregate.py  агрегация 83 → 27 групп (ключ в data/classifications/sut83_groups.csv)
 src/io_model.py  матрица 27×27, обратная (I−A)⁻¹, замыкание Леонтьева
+src/sut_symmetric.py  симметричная таблица 27×27 (блоки наценок, налогов, ВДС, конечного использования)
 web/            дашборд: index.html, app.js, SVG-графики без CDN
 data/raw/       неизменённое сырьё Мирового банка + SOURCES.json
 data/processed/series.csv
